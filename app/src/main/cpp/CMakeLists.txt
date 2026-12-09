@@ -3,18 +3,12 @@ project("camswap-native-hook" LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/dobby_compat.h")
 
-# Dobby inline hook library
-set(DOBBY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/Dobby)
-if(EXISTS ${DOBBY_DIR}/CMakeLists.txt)
-    # Dobby build options
-    set(DOBBY_GENERATE_SHARED OFF CACHE BOOL "" FORCE)
-    set(DOBBY_DEBUG OFF CACHE BOOL "" FORCE)
-    add_subdirectory(${DOBBY_DIR} dobby_build)
-else()
-    message(FATAL_ERROR "Dobby not found at ${DOBBY_DIR}. Run: git submodule update --init --recursive")
-endif()
+set(DOBBY_PREBUILT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prebuilt_dobby)
+add_library(dobby STATIC IMPORTED)
+set_target_properties(dobby PROPERTIES
+    IMPORTED_LOCATION ${DOBBY_PREBUILT_DIR}/${ANDROID_ABI}/libdobby.a
+)
 
 add_library(camswap-native-hook SHARED
     native_audio_hook.cpp
@@ -25,7 +19,7 @@ add_library(camswap-native-hook SHARED
 
 target_include_directories(camswap-native-hook PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${DOBBY_DIR}/include
+    ${DOBBY_PREBUILT_DIR}/include
 )
 
 target_link_libraries(camswap-native-hook
@@ -36,7 +30,6 @@ target_link_libraries(camswap-native-hook
     OpenSLES
 )
 
-# CameraServer Native Hook Library (Scheme 2)
 add_library(cs_camserver SHARED
     camserver_hook.cpp
     graphic_buffer_bridge.cpp
@@ -44,7 +37,7 @@ add_library(cs_camserver SHARED
 
 target_include_directories(cs_camserver PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${DOBBY_DIR}/include
+    ${DOBBY_PREBUILT_DIR}/include
 )
 
 target_link_libraries(cs_camserver
@@ -54,7 +47,6 @@ target_link_libraries(cs_camserver
     android
 )
 
-# Root Process Injector (Scheme 2 - Executable)
 add_executable(cs_injector
     cs_injector.cpp
 )
@@ -68,7 +60,6 @@ target_link_libraries(cs_injector
     dl
 )
 
-# Video Decoding & Frame Feeder Daemon (Scheme 2 - Executable)
 add_executable(cs_daemon
     cs_daemon.cpp
 )
