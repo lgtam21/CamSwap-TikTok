@@ -1,3 +1,4 @@
+typedef void *dobby_dummy_func_t;
 #ifndef dobby_h
 #define dobby_h
 
