@@ -3,6 +3,7 @@ project("camswap-native-hook" LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/dobby_compat.h")
 
 # Dobby inline hook library
 set(DOBBY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/Dobby)
